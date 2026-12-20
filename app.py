@@ -1,57 +1,218 @@
 
-from __future__ import annotations
-
 import streamlit as st
 from src.recommender import RecipeRecommender, load_recipes
 
 st.set_page_config(
-    page_title="PantryPal | Recipe Finder",
+    page_title="PantryPal | Discover Your Next Meal",
     page_icon="🥗",
     layout="wide"
 )
 
+# ---------------- CUSTOM DESIGN ----------------
+
 st.markdown("""
 <style>
-.main {
-    background: #fbfaf7;
-}
-.block-container {
-    max-width: 1180px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-}
-.hero {
-    padding: 2rem;
-    border-radius: 22px;
-    background: linear-gradient(120deg,#163c32,#28624e);
-    color: white;
-    margin-bottom: 1.4rem;
-}
-.hero h1 {
-    color: white;
-    font-size: 2.55rem;
-}
-.hero p {
-    color: #e4f0e8;
-    font-size: 1.05rem;
-}
-.pill {
-    display: inline-block;
-    background: #edf4ef;
-    color: #23553e;
-    border-radius: 20px;
-    padding: 3px 9px;
-    margin: 3px 4px;
-    font-size: .78rem;
-}
-</style>
 
-<div class="hero">
-    <h1>🥗 PantryPal</h1>
-    <p>Turn the ingredients you already have into something delicious.</p>
-</div>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'DM Sans', sans-serif;
+}
+
+.stApp {
+    background: #f8f8f3;
+}
+
+.block-container {
+    max-width: 1250px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* Hide default Streamlit elements */
+
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+
+/* Hero */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #102e25, #205b43, #367b53);
+    padding: 55px 45px;
+    border-radius: 25px;
+    color: white;
+    margin-bottom: 30px;
+    animation: fadeUp 0.9s ease both;
+}
+
+.hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 53px;
+    color: white;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #d8eee0;
+    font-size: 17px;
+    max-width: 600px;
+}
+
+.hero-label {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.hero-circle {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    right: 8%;
+    top: 10%;
+    animation: float 5s ease-in-out infinite;
+}
+
+/* Animations */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-18px); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .55; }
+}
+
+/* Section headings */
+
+.section-heading {
+    font-family: 'Playfair Display', serif;
+    color: #173c2b;
+    font-size: 30px;
+    margin-top: 25px;
+    margin-bottom: 8px;
+}
+
+.section-sub {
+    color: #788078;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* Recipe cards */
+
+.recipe-card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e8ece5;
+    border-radius: 18px;
+    margin-bottom: 15px;
+    transition: transform .25s ease, box-shadow .25s ease;
+    animation: fadeUp .6s ease both;
+}
+
+.recipe-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(27,65,42,.10);
+}
+
+.recipe-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-weight: 700;
+    color: #173c2b;
+}
+
+.recipe-meta {
+    color: #758078;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 5px 11px;
+    margin: 5px 4px 5px 0;
+    background: #edf5ed;
+    color: #28623e;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.match {
+    color: #277747;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.stButton > button[kind="primaryFormSubmit"],
+.stButton > button[kind="primary"] {
+    background: #205b43;
+    color: white;
+    border-radius: 12px;
+    border: none;
+    padding: 10px 20px;
+    transition: .2s;
+}
+
+.stButton > button:hover {
+    transform: translateY(-2px);
+    border-color: #28623e;
+}
+
+div[data-testid="stForm"] {
+    background: white;
+    border: 1px solid #e8ece5;
+    border-radius: 18px;
+    padding: 20px;
+}
+
+div[data-testid="stSidebar"] {
+    background: #edf3eb;
+}
+
+div[data-testid="stMetric"] {
+    background: #edf5ed;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+.footer {
+    text-align: center;
+    padding: 25px;
+    color: #849087;
+    font-size: 12px;
+}
+
+</style>
 """, unsafe_allow_html=True)
 
+
+# ---------------- DATA ----------------
 
 @st.cache_data
 def get_data():
@@ -66,66 +227,97 @@ def get_engine():
 try:
     recipes_df = get_data()
     engine = get_engine()
-except Exception as exc:
-    st.error(f"Could not load the recipe dataset: {exc}")
+except Exception as error:
+    st.error(f"Unable to load project data: {error}")
     st.stop()
 
 
+# ---------------- HERO ----------------
+
+st.markdown("""
+<div class="hero">
+    <div class="hero-circle"></div>
+    <span class="hero-label">YOUR PERSONAL RECIPE DISCOVERY</span>
+    <h1>Cook Something<br>Wonderful. ✨</h1>
+    <p>
+        Your kitchen has possibilities.
+        Tell us what's in your pantry and discover
+        delicious recipes waiting to be made.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ---------------- SIDEBAR ----------------
+
 with st.sidebar:
-    st.header("🍽️ Refine your search")
 
-    cuisine_options = ["All"] + sorted(
-        recipes_df["cuisine"].dropna().astype(str).unique().tolist()
-    )
-    diet_options = ["All"] + sorted(
-        recipes_df["diet"].dropna().astype(str).unique().tolist()
-    )
-    course_options = ["All"] + sorted(
-        recipes_df["course"].dropna().astype(str).unique().tolist()
+    st.markdown("## 🥗 PantryPal")
+
+    st.caption("Your intelligent cooking companion")
+
+    st.divider()
+
+    st.markdown("### Refine your discovery")
+
+    cuisine = st.selectbox(
+        "🌍 Cuisine",
+        ["All"] + sorted(recipes_df["cuisine"].unique().tolist())
     )
 
-    cuisine = st.selectbox("Cuisine", cuisine_options)
-    diet = st.selectbox("Diet", diet_options)
-    course = st.selectbox("Meal type", course_options)
+    diet = st.selectbox(
+        "🥬 Dietary preference",
+        ["All"] + sorted(recipes_df["diet"].unique().tolist())
+    )
+
+    course = st.selectbox(
+        "🍽️ Meal type",
+        ["All"] + sorted(recipes_df["course"].unique().tolist())
+    )
 
     max_time = st.slider(
-        "Maximum preparation time (minutes)",
+        "⏱️ Maximum cooking time",
         5, 120, 60, 5
     )
 
     st.divider()
+
+    st.markdown("### About PantryPal")
+
     st.caption(
-        "Always check the full ingredient list for allergies "
-        "and dietary needs."
+        "Discover meals using ingredients you already have. "
+        "Reduce waste and enjoy cooking."
     )
 
 
-st.subheader("What's in your kitchen?")
-st.write(
-    "Enter ingredients separated by commas. "
-    "You can also describe what you have."
+# ---------------- SEARCH ----------------
+
+st.markdown(
+    '<div class="section-heading">What is in your pantry?</div>',
+    unsafe_allow_html=True
 )
 
-with st.form("ingredient_search"):
-    ingredients_text = st.text_area(
-        "Available ingredients",
-        placeholder="e.g. tomato, onion, rice, garlic, green chilli",
-        height=90,
-        label_visibility="collapsed"
+st.markdown(
+    '<div class="section-sub">Enter your available ingredients and let us find your next favourite meal.</div>',
+    unsafe_allow_html=True
+)
+
+with st.form("recipe_search"):
+
+    ingredients = st.text_area(
+        "Your ingredients",
+        placeholder="Tomato, onion, rice, garlic, potato...",
+        height=100
     )
 
-    left, right = st.columns([1, 4])
+    search_button = st.form_submit_button(
+        "✨ Discover Recipes",
+        type="primary",
+        use_container_width=True
+    )
 
-    with left:
-        submitted = st.form_submit_button(
-            "✨ Find recipes",
-            type="primary",
-            use_container_width=True
-        )
 
-    with right:
-        st.caption("Tip: include ingredients you want to use up first.")
-
+# ---------------- SESSION ----------------
 
 if "results" not in st.session_state:
     st.session_state.results = None
@@ -133,16 +325,22 @@ if "results" not in st.session_state:
 if "last_query" not in st.session_state:
     st.session_state.last_query = ""
 
+if "favourites" not in st.session_state:
+    st.session_state.favourites = []
 
-if submitted:
-    if not ingredients_text.strip():
-        st.warning("Please enter at least one ingredient.")
-        st.session_state.results = None
+
+if search_button:
+
+    if not ingredients.strip():
+
+        st.warning("Please enter some ingredients first.")
 
     else:
-        with st.spinner("Finding recipes..."):
-            st.session_state.results = engine.recommend(
-                ingredients_text,
+
+        with st.spinner("✨ Discovering delicious possibilities..."):
+
+            results = engine.recommend(
+                ingredients,
                 top_k=5,
                 cuisine=cuisine,
                 diet=diet,
@@ -150,109 +348,157 @@ if submitted:
                 max_time=max_time
             )
 
-            st.session_state.last_query = ingredients_text.strip()
+            st.session_state.results = results
+            st.session_state.last_query = ingredients
 
+
+# ---------------- RESULTS ----------------
 
 if st.session_state.results is not None:
 
     results = st.session_state.results
 
     st.divider()
-    st.subheader("Your recipe matches")
 
-    st.caption(f"Based on: {st.session_state.last_query}")
-
-    if results.empty:
-        st.info(
-            "No recipes match those filters. "
-            "Try changing your filters."
-        )
-
-    else:
-        st.success(
-            f"Found {len(results)} recipe suggestion(s)."
-        )
-
-        for idx, row in results.iterrows():
-
-            with st.container(border=True):
-
-                col1, col2 = st.columns([3, 1])
-
-                with col1:
-                    st.markdown(f"### {row['name']}")
-
-                    st.markdown(
-                        f"<span class='pill'>{row['cuisine']}</span>"
-                        f"<span class='pill'>{row['diet']}</span>"
-                        f"<span class='pill'>{row['course']}</span>",
-                        unsafe_allow_html=True
-                    )
-
-                    st.write(row.get("description", ""))
-
-                    st.caption(
-                        f"⏱️ {row['prep_time']} min · "
-                        f"Ingredient match: {row['match_percent']}%"
-                    )
-
-                with col2:
-                    st.metric(
-                        "Match",
-                        f"{row['match_percent']}%"
-                    )
-
-                missing = row.get("missing_ingredients", "")
-
-                if missing:
-                    st.caption(f"May also need: {missing}")
-
-                with st.expander("View ingredients and cooking steps"):
-
-                    st.markdown("**Ingredients**")
-                    st.write(row["ingredients"])
-
-                    st.markdown("**Instructions**")
-                    st.write(row["instructions"])
-
-                save_key = f"save_{row['name']}"
-
-                if save_key not in st.session_state:
-                    st.session_state[save_key] = False
-
-                st.checkbox(
-                    "Save to favourites",
-                    key=save_key
-                )
-
-        saved = [
-            r["name"]
-            for _, r in results.iterrows()
-            if st.session_state.get(f"save_{r['name']}", False)
-        ]
-
-        if saved:
-            st.markdown("#### ❤️ Saved from these results")
-            st.write(", ".join(saved))
-
-
-st.divider()
-
-with st.expander("About this project"):
-
-    st.write(
-        "PantryPal is an ingredient-based recipe recommendation system. "
-        "It preprocesses recipe text, represents recipes as vectors, "
-        "compares the user's ingredients with recipe vectors using "
-        "cosine similarity, and ranks the closest matches using "
-        "nearest-neighbour search."
+    st.markdown(
+        '<div class="section-heading">Your Recipe Discoveries 🍃</div>',
+        unsafe_allow_html=True
     )
 
     st.caption(
-        f"Recipe catalogue currently contains "
-        f"{len(recipes_df):,} starter recipes."
+        f"Ingredient search: {st.session_state.last_query}"
     )
 
-st.caption(
-    "PantryPal · Recipe Recommendation Based on Available Ingredients"
+    if results.empty:
+
+        st.info(
+            "No matching recipes found. Try changing your filters "
+            "or adding more ingredients."
+        )
+
+    else:
+
+        st.success(
+            f"We discovered {len(results)} recipes for you!"
+        )
+
+        for index, row in results.iterrows():
+
+            st.markdown(
+                f"""
+                <div class="recipe-card">
+                    <div class="recipe-name">
+                        {row['name']}
+                    </div>
+
+                    <div>
+                        <span class="tag">{row['cuisine']}</span>
+                        <span class="tag">{row['diet']}</span>
+                        <span class="tag">{row['course']}</span>
+                    </div>
+
+                    <div class="recipe-meta">
+                        ⏱️ {row['prep_time']} minutes
+                    </div>
+
+                    <div class="recipe-meta">
+                        Ingredient similarity score
+                    </div>
+
+                    <div class="match">
+                        {row['match_percent']}%
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            with st.expander(
+                f"Explore {row['name']} recipe"
+            ):
+
+                col1, col2 = st.columns(2)
+
+                with col1:
+
+                    st.markdown("### 🥕 Ingredients")
+
+                    st.write(row["ingredients"])
+
+                with col2:
+
+                    st.markdown("### 👨‍🍳 Instructions")
+
+                    st.write(row["instructions"])
+
+                missing = row.get(
+                    "missing_ingredients", ""
+                )
+
+                if missing:
+
+                    st.info(
+                        f"Other ingredients that may be needed: {missing}"
+                    )
+
+                recipe_name = row["name"]
+
+                if recipe_name in st.session_state.favourites:
+
+                    if st.button(
+                        "💔 Remove Favourite",
+                        key=f"remove_{index}"
+                    ):
+
+                        st.session_state.favourites.remove(
+                            recipe_name
+                        )
+
+                        st.rerun()
+
+                else:
+
+                    if st.button(
+                        "❤️ Save Favourite",
+                        key=f"save_{index}"
+                    ):
+
+                        st.session_state.favourites.append(
+                            recipe_name
+                        )
+
+                        st.rerun()
+
+
+# ---------------- FAVOURITES ----------------
+
+st.divider()
+
+st.markdown(
+    '<div class="section-heading">❤️ Your Favourites</div>',
+    unsafe_allow_html=True
 )
+
+if st.session_state.favourites:
+
+    for favourite in st.session_state.favourites:
+
+        st.markdown(f"❤️ {favourite}")
+
+else:
+
+    st.caption("Your favourite recipes will appear here.")
+
+
+# ---------------- FOOTER ----------------
+
+st.markdown("""
+<div class="footer">
+    <h3>🥗 PantryPal</h3>
+    Made with love for food, creativity and sustainability.
+    <br><br>
+    Recipe Recommendation System Based on Available Ingredients
+    <br>
+    © 2026 PantryPal
+</div>
+""", unsafe_allow_html=True)
